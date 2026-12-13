@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>책 한 권의 주말</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -41,22 +39,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 차분한 겨울 엽서 종이 카드 */
     .winter-postcard {
       background-color: #FBF9F5;
       border: 1px solid #E2DDD5;
       box-shadow: 0 16px 40px -20px rgba(44, 49, 54, 0.14);
     }
 
-    /* 순수 CSS 화면 전환 (JS 없이도 무조건 작동) */
-    #viewToggle:checked ~ #postcardView {
-      display: none !important;
-    }
-    #viewToggle:checked ~ #formView {
-      display: flex !important;
-    }
-
-    /* 화면 전환 효과 */
     .fade-view {
       animation: gentleFade 0.28s ease-out;
     }
@@ -86,15 +74,9 @@
   <!-- 겨울 엽서 단일 카드 컨테이너 -->
   <main class="w-full max-w-[420px] winter-postcard rounded-2xl px-7 py-10 sm:px-9 sm:py-12 flex flex-col justify-between min-h-[620px]">
 
-    <!-- 화면 전환용 숨김 체크박스 -->
-    <input type="checkbox" id="viewToggle" class="hidden" />
-
-    <!-- =========================================================
-         화면 1: 겨울 엽서 첫 화면
-    ========================================================== -->
+    <!-- 화면 1: 겨울 엽서 첫 화면 -->
     <section id="postcardView" class="fade-view flex-1 flex flex-col justify-between">
       <div class="pt-8 sm:pt-10">
-        <!-- 메인 4문구 블록 -->
         <h1 class="font-serif text-[28px] sm:text-[31px] font-semibold text-ink tracking-tight leading-[1.35]">
           책 한 권의 주말
         </h1>
@@ -111,10 +93,8 @@
           </p>
         </div>
 
-        <!-- 섬세한 가로 구분선 -->
         <hr class="my-8 border-0 border-t border-line" />
 
-        <!-- 4가지 핵심 안내 -->
         <ul class="space-y-4 text-[14.5px] leading-relaxed text-ink">
           <li class="flex items-start gap-2.5">
             <span class="text-muted shrink-0">공개:</span>
@@ -135,26 +115,22 @@
         </ul>
       </div>
 
-      <!-- 하단 단일 버튼 -->
       <div class="pt-12">
-        <label for="viewToggle" onclick="onOpenFormView()"
+        <button type="button" onclick="openFormView()"
           class="block text-center cursor-pointer w-full py-3.5 px-5 bg-accent hover:bg-accent/90 active:scale-[0.995] text-paper text-[14.5px] font-medium rounded-xl transition-all select-none">
           참여 신청하기
-        </label>
+        </button>
       </div>
     </section>
 
-    <!-- =========================================================
-         화면 2: 7개 문항 참여 신청서 및 완료 화면
-    ========================================================== -->
+    <!-- 화면 2: 7개 문항 참여 신청서 및 완료 화면 -->
     <section id="formView" class="hidden fade-view flex-1 flex flex-col justify-between">
       <div>
-        <!-- 상단 돌아가기 버튼 -->
         <div class="mb-6">
-          <label for="viewToggle"
+          <button type="button" onclick="backToPostcardView()"
             class="cursor-pointer text-[13.5px] text-muted hover:text-ink transition-colors inline-flex items-center gap-1.5 py-1 select-none">
             <span>← 돌아가기</span>
-          </label>
+          </button>
         </div>
 
         <!-- 신청 완료 후 확인 화면 -->
@@ -176,10 +152,10 @@
           </div>
 
           <div class="pt-4">
-            <label for="viewToggle"
+            <button type="button" onclick="backToPostcardView()"
               class="block text-center cursor-pointer w-full py-3.5 px-4 border border-line hover:bg-paperTint text-ink text-[14px] font-medium rounded-xl transition-colors select-none">
-              ← 돌아가기
-            </label>
+              ← 처음으로 돌아가기
+            </button>
           </div>
         </div>
 
@@ -189,7 +165,6 @@
             <h2 class="font-serif text-[21px] font-semibold text-ink">참여 신청서</h2>
           </div>
 
-          <!-- 1. 활동 아이디 [공개] -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="activityId" class="font-medium text-ink text-[13.5px]">1. 활동 아이디</label>
@@ -203,7 +178,6 @@
             </p>
           </div>
 
-          <!-- 2. 실명 [비공개] -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="realName" class="font-medium text-ink text-[13.5px]">2. 실명</label>
@@ -217,7 +191,6 @@
             </p>
           </div>
 
-          <!-- 3. 휴대폰 번호 [비공개] -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="phone" class="font-medium text-ink text-[13.5px]">3. 휴대폰 번호</label>
@@ -231,7 +204,6 @@
             </p>
           </div>
 
-          <!-- 4. 출생연도 4자리 [비공개] -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="birthYear" class="font-medium text-ink text-[13.5px]">4. 출생연도 4자리</label>
@@ -242,7 +214,6 @@
             <p class="mt-1 text-[11.5px] text-muted">운영자 매칭 참고용 (화면 미노출)</p>
           </div>
 
-          <!-- 5. 성별 [비공개] -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="font-medium text-ink text-[13.5px]">5. 성별</span>
@@ -264,7 +235,6 @@
             </div>
           </div>
 
-          <!-- 6. 미혼 서약 [비공개] -->
           <div class="pt-1">
             <div class="flex items-center justify-between mb-1.5">
               <span class="font-medium text-ink text-[13.5px]">6. 미혼 서약</span>
@@ -276,14 +246,12 @@
             </label>
           </div>
 
-          <!-- 7. 만남규칙 및 개인정보 수집·이용 동의 [비공개] -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <span class="font-medium text-ink text-[13.5px]">7. 만남규칙 및 개인정보 수집·이용 동의</span>
               <span class="text-[12px] text-muted">[비공개]</span>
             </div>
 
-            <!-- 감성 만남규칙 인용 박스 -->
             <div class="mb-2.5 p-3.5 rounded-xl bg-paperTint border border-line">
               <p class="font-serif text-[13.5px] text-ink leading-[1.65]">
                 “설렘이 이어지면 차 한 잔을 나누어요, 설령 인연이 아니더라도 책 한 권의 온기는 남길 수 있어요.”
@@ -298,7 +266,6 @@
             </label>
           </div>
 
-          <!-- 제출 버튼 -->
           <div class="pt-3">
             <button type="submit" id="submitBtn"
               class="w-full py-3.5 px-5 bg-accent hover:bg-accent/90 active:scale-[0.995] text-paper text-[14.5px] font-medium rounded-xl transition-all disabled:opacity-60">
@@ -311,7 +278,7 @@
 
   </main>
 
- <script>
+  <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwAHNguIzUAX00OBrCWGHV3JS7Y1MR2aZGIvn5SnSr_vGKVJfEjUliBBjHd9AEbb8CP/exec';
     const STORAGE_KEY = 'quiet_book_weekend_submissions_v6';
 
@@ -331,6 +298,19 @@
     function hideNotice() {
       const box = document.getElementById('quietNotice');
       if (box) box.classList.add('hidden');
+    }
+
+    function openFormView() {
+      document.getElementById('postcardView').classList.add('hidden');
+      document.getElementById('formView').classList.remove('hidden');
+      document.getElementById('formView').classList.add('flex');
+      fetchSheetSubmissions();
+    }
+
+    function backToPostcardView() {
+      document.getElementById('formView').classList.add('hidden');
+      document.getElementById('formView').classList.remove('flex');
+      document.getElementById('postcardView').classList.remove('hidden');
     }
 
     function getLocalSubmissions() {
@@ -368,10 +348,6 @@
           if (phoneInput && phoneInput.value) handlePhoneInput(phoneInput);
         }
       } catch (e) {}
-    }
-
-    function onOpenFormView() {
-      fetchSheetSubmissions();
     }
 
     function normalizeText(value) {
@@ -520,10 +496,8 @@
         sheetSubmissions.push({ id: idVal, name: nameVal, phone: phoneVal });
 
         document.getElementById('applyForm').classList.add('hidden');
-        const confirmDetail = document.getElementById('confirmationDetail');
-        if (confirmDetail) {
-          confirmDetail.textContent = `활동 아이디 "${idVal}" 님의 참여 신청이 등록되었습니다.`;
-        }
+        document.getElementById('confirmationDetail').textContent =
+          `활동 아이디 "${idVal}" 님의 참여 신청이 등록되었습니다.`;
         document.getElementById('confirmationBox').classList.remove('hidden');
       } catch (err) {
         showNotice('전송 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
