@@ -3,1112 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>책 한 권의 주말 — 서울역 · 참여 신청</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>책 한 권의 주말</title>
   <style>
-    :root {
-      --bg-paper: #FAF8F5;
-      --bg-card: #FFFFFF;
-      --bg-soft: #F3EFE8;
-      --ink-main: #23201E;
-      --ink-sub: #59524C;
-      --ink-muted: #7C736A;
-      --line-soft: #E5DFD5;
-      --line-focus: #8A7A68;
-      --accent: #3A322C;
-      --accent-hover: #241F1B;
-      --accent-soft: #EFECE6;
-      --error-bg: #FDF4F2;
-      --error-line: #C97A6B;
-      --error-ink: #8E3B2E;
-      --ok-ink: #47624E;
-      --shadow-card: 0 10px 30px rgba(35, 32, 30, 0.05);
-      --radius-card: 20px;
-      --radius-input: 12px;
-      --radius-btn: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       margin: 0;
-      padding: 0;
-      background-color: var(--bg-paper);
-      color: var(--ink-main);
-      font-family: 'Noto Serif KR', serif;
-      line-height: 1.72;
-      -webkit-font-smoothing: antialiased;
+      padding: 40px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #ffffff;
+      color: #111111;
+      line-height: 1.6;
     }
-
-    .page-wrap {
-      max-width: 680px;
+    .box {
+      max-width: 440px;
       margin: 0 auto;
-      padding: 36px 20px 88px;
     }
-
-    .screen {
-      display: none;
-      animation: fadeIn 0.28s ease;
+    .lines p {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      font-weight: 600;
     }
-
-    .screen.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 첫 화면 (엽서 카드) */
-    .postcard {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius-card);
-      padding: 40px 34px 36px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .postcard-top {
+    form {
+      margin-top: 24px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
       gap: 12px;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--line-soft);
-      margin-bottom: 28px;
-      font-size: 0.85rem;
-      color: var(--ink-muted);
     }
-
-    .postcard-tag {
-      letter-spacing: 0.04em;
+    input, textarea {
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
     }
-
-    .postcard-station {
-      font-family: 'Cormorant Garamond', 'Noto Serif KR', serif;
-      font-size: 0.96rem;
-      font-style: italic;
-      color: var(--ink-sub);
-    }
-
-    .postcard-title {
-      margin: 0 0 12px;
-      font-size: clamp(1.65rem, 3.6vw, 2.15rem);
-      font-weight: 600;
-      line-height: 1.32;
-      letter-spacing: -0.02em;
-      color: var(--ink-main);
-    }
-
-    .postcard-subtitle {
-      margin: 0 0 28px;
-      font-size: 1.05rem;
-      font-weight: 500;
-      color: var(--ink-sub);
-    }
-
-    .postcard-body {
-      font-size: 1.04rem;
-      color: var(--ink-main);
-      margin-bottom: 30px;
-    }
-
-    .postcard-body p {
-      margin: 0 0 14px;
-    }
-
-    .postcard-body p:last-child {
-      margin-bottom: 0;
-    }
-
-    .postcard-meta {
-      background: var(--bg-soft);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 28px;
-      font-size: 0.92rem;
-      color: var(--ink-sub);
-    }
-
-    .postcard-meta-row {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .postcard-meta-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .postcard-meta-label {
-      min-width: 68px;
-      color: var(--ink-muted);
-      font-weight: 500;
-    }
-
-    .postcard-sign {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      padding-top: 20px;
-      border-top: 1px dashed var(--line-soft);
-      margin-bottom: 28px;
-      font-size: 0.95rem;
-      color: var(--ink-sub);
-    }
-
-    .postcard-sign-en {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.05rem;
-      font-style: italic;
-      color: var(--ink-muted);
-      text-align: right;
-    }
-
-    /* 신청 화면 */
-    .form-header {
-      margin-bottom: 22px;
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
+    button {
+      padding: 11px 14px;
+      font-size: 15px;
       border: none;
-      padding: 4px 0;
-      font-family: 'Noto Serif KR', serif;
-      font-size: 0.92rem;
-      color: var(--ink-sub);
+      border-radius: 4px;
+      background: #111111;
+      color: #ffffff;
       cursor: pointer;
-      margin-bottom: 14px;
     }
-
-    .back-link:hover {
-      color: var(--ink-main);
-    }
-
-    .form-title {
-      margin: 0 0 8px;
-      font-size: 1.55rem;
+    #msg {
+      margin-top: 14px;
+      font-size: 14px;
       font-weight: 600;
-      letter-spacing: -0.02em;
     }
-
-    .form-desc {
-      margin: 0;
-      font-size: 0.95rem;
-      color: var(--ink-sub);
+    .reviews {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e5e5;
     }
-
-    .progress-box {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      font-size: 0.88rem;
-      color: var(--ink-sub);
-    }
-
-    .progress-track {
-      flex: 1;
-      height: 6px;
-      background: var(--bg-soft);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
-
-    .notice-banner {
-      display: none;
-      background: var(--error-bg);
-      border: 1px solid var(--error-line);
-      color: var(--error-ink);
-      border-radius: 14px;
-      padding: 14px 18px;
-      margin-bottom: 20px;
-      font-size: 0.93rem;
-    }
-
-    .notice-banner.show {
-      display: block;
-    }
-
-    .question-card {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius-card);
-      padding: 26px 24px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 16px rgba(35, 32, 30, 0.03);
-      transition: border-color 0.2s ease;
-    }
-
-    .question-card.has-error {
-      border-color: var(--error-line);
-      background: #FFFDFC;
-    }
-
-    .q-num {
-      display: inline-block;
-      font-size: 0.82rem;
+    .reviews h2 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
       font-weight: 600;
-      color: var(--ink-muted);
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
     }
-
-    .q-label {
-      display: block;
-      font-size: 1.06rem;
-      font-weight: 600;
-      color: var(--ink-main);
-      margin-bottom: 6px;
-    }
-
-    .q-req {
-      color: var(--error-ink);
-      font-weight: 500;
-      font-size: 0.86rem;
-      margin-left: 4px;
-    }
-
-    .q-opt {
-      color: var(--ink-muted);
-      font-weight: 400;
-      font-size: 0.86rem;
-      margin-left: 4px;
-    }
-
-    .q-help {
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-      margin: 0 0 14px;
-    }
-
-    .text-input,
-    .textarea-input {
-      width: 100%;
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius-input);
-      background: var(--bg-paper);
-      color: var(--ink-main);
-      font-family: 'Noto Serif KR', serif;
-      font-size: 0.98rem;
-      padding: 13px 15px;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .text-input:focus,
-    .textarea-input:focus {
-      outline: none;
-      border-color: var(--line-focus);
-      background: #FFFFFF;
-    }
-
-    .textarea-input {
-      min-height: 112px;
-      resize: vertical;
-      line-height: 1.68;
-    }
-
-    .field-msg {
-      margin-top: 8px;
-      font-size: 0.86rem;
-      min-height: 1.2em;
-    }
-
-    .field-msg.error {
-      color: var(--error-ink);
-    }
-
-    .field-msg.ok {
-      color: var(--ok-ink);
-    }
-
-    .choice-group {
+    .review-list {
+      margin-top: 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-
-    .choice-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 15px;
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius-input);
-      background: var(--bg-paper);
-      cursor: pointer;
-      transition: border-color 0.18s ease, background-color 0.18s ease;
-      font-size: 0.96rem;
-    }
-
-    .choice-item:hover {
-      border-color: var(--line-focus);
-      background: #F7F4EE;
-    }
-
-    .choice-item input {
-      margin: 0;
-      accent-color: var(--accent);
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .choice-item.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      font-weight: 500;
-    }
-
-    .agree-box {
-      background: var(--bg-soft);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
-      color: var(--ink-sub);
-      line-height: 1.65;
-    }
-
-    .btn-primary {
-      width: 100%;
-      border: none;
-      border-radius: var(--radius-btn);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-family: 'Noto Serif KR', serif;
-      font-size: 1rem;
-      font-weight: 500;
-      padding: 16px 22px;
-      cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.1s ease;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.995);
-    }
-
-    .btn-secondary {
-      width: 100%;
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius-btn);
-      background: var(--bg-card);
-      color: var(--ink-main);
-      font-family: 'Noto Serif KR', serif;
-      font-size: 0.96rem;
-      padding: 14px 20px;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-soft);
-    }
-
-    /* 완료 화면 */
-    .done-card {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-      border-radius: var(--radius-card);
-      padding: 40px 32px;
-      box-shadow: var(--shadow-card);
-      text-align: left;
-    }
-
-    .done-title {
-      margin: 0 0 12px;
-      font-size: 1.6rem;
-      font-weight: 600;
-    }
-
-    .done-lead {
-      margin: 0 0 24px;
-      color: var(--ink-sub);
-      font-size: 0.98rem;
-    }
-
-    .summary-box {
-      background: var(--bg-soft);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 24px;
-      font-size: 0.92rem;
-    }
-
-    .summary-row {
-      padding: 8px 0;
-      border-bottom: 1px solid #E2DBD0;
-    }
-
-    .summary-row:last-child {
-      border-bottom: none;
-    }
-
-    .summary-k {
-      color: var(--ink-muted);
-      font-size: 0.84rem;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .summary-v {
-      color: var(--ink-main);
-      font-weight: 500;
-      white-space: pre-line;
-    }
-
-    @media (max-width: 560px) {
-      .page-wrap {
-        padding: 20px 14px 72px;
-      }
-      .postcard,
-      .done-card {
-        padding: 28px 20px;
-      }
-      .question-card {
-        padding: 20px 16px;
-      }
+    .review-item {
+      padding: 10px 12px;
+      border: 1px solid #e5e5e5;
+      border-radius: 4px;
+      font-size: 14px;
+      white-space: pre-wrap;
     }
   </style>
 </head>
 <body>
-  <main class="page-wrap">
-    <!-- 1. 엽서 첫 화면 -->
-    <section id="screen-intro" class="screen active" aria-label="초대 엽서">
-      <article class="postcard">
-        <div class="postcard-top">
-          <span class="postcard-tag">조용한 독서 모임 초대장</span>
-          <span class="postcard-station">Seoul Station · Quiet Weekend</span>
-        </div>
+  <div class="box">
+    <div class="lines">
+      <p>책 한 권의 주말</p>
+      <p>무료만남 앱</p>
+      <p>제가 좋아하는 책을</p>
+      <p>선물로 드립니다.</p>
+    </div>
 
-        <h1 class="postcard-title">책 한 권의 주말</h1>
-        <p class="postcard-subtitle">무료만남 앱</p>
+    <form id="checkForm">
+      <input id="userId" type="text" placeholder="아이디" required />
+      <input id="realName" type="text" placeholder="실명" required />
+      <input id="phone" type="tel" placeholder="전화번호" required />
+      <button type="submit">확인</button>
+    </form>
 
-        <div class="postcard-body">
-          <p>제가 좋아하는 책을</p>
-          <p>선물로 드립니다.</p>
-        </div>
+    <div id="msg"></div>
 
-        <div class="postcard-meta">
-          <div class="postcard-meta-row">
-            <span class="postcard-meta-label">장소</span>
-            <span>서울역 인근 조용한 공간 (확정 안내 개별 발송)</span>
-          </div>
-          <div class="postcard-meta-row">
-            <span class="postcard-meta-label">일정</span>
-            <span>주말 오후 (신청자 일정 조율 후 확정 안내)</span>
-          </div>
-          <div class="postcard-meta-row">
-            <span class="postcard-meta-label">준비물</span>
-            <span>읽고 싶은 책 한 권, 이어폰 또는 필기구</span>
-          </div>
-        </div>
-
-        <div class="postcard-sign">
-          <div>
-            조용한 주말의 자리에서 기다리겠습니다.<br />
-            <strong>책 한 권의 주말 준비팀 드림</strong>
-          </div>
-          <div class="postcard-sign-en">A Weekend with a Book</div>
-        </div>
-
-        <button type="button" id="btn-start" class="btn-primary">참여 신청하기</button>
-      </article>
-    </section>
-
-    <!-- 2. 신청 폼 화면 -->
-    <section id="screen-form" class="screen" aria-label="참여 신청서">
-      <div class="form-header">
-        <button type="button" id="btn-back" class="back-link">← 엽서로 돌아가기</button>
-        <h2 class="form-title">참여 신청서</h2>
-        <p class="form-desc">차분한 모임 진행을 위해 아래 항목을 작성해 주세요.</p>
-      </div>
-
-      <div class="progress-box" aria-live="polite">
-        <span id="progress-text">필수 항목 0 / 6 입력됨</span>
-        <div class="progress-track">
-          <div id="progress-fill" class="progress-fill"></div>
-        </div>
-      </div>
-
-      <div id="notice-banner" class="notice-banner" role="alert"></div>
-
-      <form id="apply-form" novalidate>
-        <!-- Q1. 이름 -->
-        <div class="question-card" data-q="name">
-          <span class="q-num">01</span>
-          <label for="name" class="q-label">이름 <span class="q-req">*필수</span></label>
-          <p class="q-help">모임 출석 확인 및 안내에 사용됩니다. (이미 등록된 이름 중복 불가)</p>
-          <input type="text" id="name" name="name" class="text-input" placeholder="예: 홍길동" autocomplete="name" />
-          <div id="err-name" class="field-msg"></div>
-        </div>
-
-        <!-- Q2. 휴대폰 번호 -->
-        <div class="question-card" data-q="phone">
-          <span class="q-num">02</span>
-          <label for="phone" class="q-label">휴대폰 번호 <span class="q-req">*필수</span></label>
-          <p class="q-help">장소 및 당일 안내 문자를 발송합니다. (이미 등록된 번호 중복 불가)</p>
-          <input type="tel" id="phone" name="phone" class="text-input" placeholder="010-0000-0000" maxlength="13" autocomplete="tel" />
-          <div id="err-phone" class="field-msg"></div>
-        </div>
-
-        <!-- Q3. 활동 아이디 -->
-        <div class="question-card" data-q="activityId">
-          <span class="q-num">03</span>
-          <label for="activityId" class="q-label">활동 아이디 <span class="q-req">*필수</span></label>
-          <p class="q-help">영문 소문자, 숫자, 밑줄(_) 3~16자 (이미 사용 중인 아이디는 선택할 수 없습니다)</p>
-          <input type="text" id="activityId" name="activityId" class="text-input" placeholder="예: quiet_reader01" maxlength="16" autocomplete="off" />
-          <div id="err-activityId" class="field-msg"></div>
-        </div>
-
-        <!-- Q4. 가져올 책 -->
-        <div class="question-card" data-q="bookTitle">
-          <span class="q-num">04</span>
-          <label for="bookTitle" class="q-label">이번 주말에 함께할 책 <span class="q-req">*필수</span></label>
-          <p class="q-help">아직 정하지 못하셨다면 읽고 싶은 분야나 후보를 적어 주세요.</p>
-          <input type="text" id="bookTitle" name="bookTitle" class="text-input" placeholder="예: 《데미안》 또는 에세이 한 권" />
-          <div id="err-bookTitle" class="field-msg error"></div>
-        </div>
-
-        <!-- Q5. 독서 스타일 -->
-        <div class="question-card" data-q="readingStyle">
-          <span class="q-num">05</span>
-          <span class="q-label">선호하는 시간 구성 <span class="q-req">*필수</span></span>
-          <p class="q-help">모임 분위기를 조율하기 위한 참고 항목입니다.</p>
-          <div class="choice-group" role="radiogroup" aria-label="선호하는 시간 구성">
-            <label class="choice-item">
-              <input type="radio" name="readingStyle" value="조용히 읽는 시간 위주" />
-              <span>조용히 읽는 시간 위주</span>
-            </label>
-            <label class="choice-item">
-              <input type="radio" name="readingStyle" value="읽기와 짧은 책 소개·나눔 반반" />
-              <span>읽기와 짧은 책 소개·나눔 반반</span>
-            </label>
-            <label class="choice-item">
-              <input type="radio" name="readingStyle" value="그날 분위기에 맞춰 편하게 참여" />
-              <span>그날 분위기에 맞춰 편하게 참여</span>
-            </label>
-          </div>
-          <div id="err-readingStyle" class="field-msg error"></div>
-        </div>
-
-        <!-- Q6. 남기고 싶은 말 -->
-        <div class="question-card" data-q="note">
-          <span class="q-num">06</span>
-          <label for="note" class="q-label">남기고 싶은 말 <span class="q-opt">(선택)</span></label>
-          <p class="q-help">선호하는 시간대나 궁금한 점이 있다면 편하게 적어 주세요.</p>
-          <textarea id="note" name="note" class="textarea-input" placeholder="예: 토요일 오후가 편합니다."></textarea>
-          <div id="err-note" class="field-msg"></div>
-        </div>
-
-        <!-- Q7. 안내 및 개인정보 수집 동의 -->
-        <div class="question-card" data-q="agree">
-          <span class="q-num">07</span>
-          <span class="q-label">안내 및 개인정보 수집 동의 <span class="q-req">*필수</span></span>
-          <div class="agree-box">
-            입력하신 이름, 휴대폰 번호, 활동 아이디 및 신청 내용은 《책 한 권의 주말》 모임 안내와 중복 신청 확인 목적으로만 사용됩니다.
-          </div>
-          <div class="choice-group" role="radiogroup" aria-label="안내 및 개인정보 수집 동의">
-            <label class="choice-item">
-              <input type="radio" name="agree" value="동의합니다" />
-              <span>동의합니다</span>
-            </label>
-            <label class="choice-item">
-              <input type="radio" name="agree" value="동의하지 않습니다" />
-              <span>동의하지 않습니다</span>
-            </label>
-          </div>
-          <div id="err-agree" class="field-msg error"></div>
-        </div>
-
-        <button type="submit" id="btn-submit" class="btn-primary">제출하기</button>
+    <section class="reviews">
+      <h2>&lt;책 선물 후기&gt;</h2>
+      <form id="reviewForm">
+        <input id="reviewAuthor" type="text" placeholder="작성자(닉네임 또는 이름)" required />
+        <textarea id="reviewText" rows="3" placeholder="책 선물 후기를 남겨주세요." required></textarea>
+        <button type="submit">후기 남기기</button>
       </form>
+      <div id="reviewList" class="review-list"></div>
     </section>
-
-    <!-- 3. 신청 완료 화면 -->
-    <section id="screen-done" class="screen" aria-label="신청 완료">
-      <article class="done-card">
-        <h2 class="done-title">신청이 접수되었습니다</h2>
-        <p class="done-lead">차분한 주말의 자리에서 뵙겠습니다. 모임 일정과 공간 안내는 입력하신 연락처로 순차 안내해 드립니다.</p>
-
-        <div id="summary-box" class="summary-box"></div>
-
-        <button type="button" id="btn-home" class="btn-primary">엽서 첫 화면으로</button>
-        <button type="button" id="btn-another" class="btn-secondary">다른 정보로 다시 작성하기</button>
-      </article>
-    </section>
-  </main>
+  </div>
 
   <script>
-    (function () {
-      const STORAGE_KEY_NAMES = 'quiet_book_weekend_names_v1';
-      const STORAGE_KEY_PHONES = 'quiet_book_weekend_phones_v1';
-      const STORAGE_KEY_IDS = 'quiet_book_weekend_ids_v3';
+    const KEY = "book_weekend_dup_only";
+    const REVIEW_KEY = "book_weekend_reviews_v1";
 
-      const screenIntro = document.getElementById('screen-intro');
-      const screenForm = document.getElementById('screen-form');
-      const screenDone = document.getElementById('screen-done');
+    function cleanText(v) {
+      return (v || "").trim().toLowerCase();
+    }
 
-      const btnStart = document.getElementById('btn-start');
-      const btnBack = document.getElementById('btn-back');
-      const btnHome = document.getElementById('btn-home');
-      const btnAnother = document.getElementById('btn-another');
+    function cleanPhone(v) {
+      return (v || "").replace(/[^0-9]/g, "");
+    }
 
-      const form = document.getElementById('apply-form');
-      const noticeBanner = document.getElementById('notice-banner');
-      const progressText = document.getElementById('progress-text');
-      const progressFill = document.getElementById('progress-fill');
-      const summaryBox = document.getElementById('summary-box');
+    function getList() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
+      }
+    }
 
-      const nameInput = document.getElementById('name');
-      const phoneInput = document.getElementById('phone');
-      const idInput = document.getElementById('activityId');
-      const bookInput = document.getElementById('bookTitle');
-      const noteInput = document.getElementById('note');
+    function setList(list) {
+      localStorage.setItem(KEY, JSON.stringify(list));
+    }
 
-      const errName = document.getElementById('err-name');
-      const errPhone = document.getElementById('err-phone');
-      const errId = document.getElementById('err-activityId');
-      const errBook = document.getElementById('err-bookTitle');
-      const errStyle = document.getElementById('err-readingStyle');
-      const errAgree = document.getElementById('err-agree');
+    const form = document.getElementById("checkForm");
+    const msg = document.getElementById("msg");
 
-      function showScreen(target) {
-        [screenIntro, screenForm, screenDone].forEach((el) => {
-          el.classList.toggle('active', el === target);
-        });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const idVal = document.getElementById("userId").value.trim();
+      const nameVal = document.getElementById("realName").value.trim();
+      const phoneVal = document.getElementById("phone").value.trim();
+
+      const normId = cleanText(idVal);
+      const normName = cleanText(nameVal);
+      const normPhone = cleanPhone(phoneVal);
+
+      const list = getList();
+
+      if (list.some((item) => cleanText(item.id) === normId)) {
+        msg.textContent = "중복된 아이디입니다.";
+        return;
       }
 
-      function readList(key) {
-        try {
-          const raw = localStorage.getItem(key);
-          const parsed = raw ? JSON.parse(raw) : [];
-          return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-          return [];
-        }
+      if (list.some((item) => cleanText(item.name) === normName)) {
+        msg.textContent = "중복된 실명입니다.";
+        return;
       }
 
-      function writeList(key, list) {
-        try {
-          localStorage.setItem(key, JSON.stringify(list));
-        } catch (e) {
-          // 저장 공간 제한 시 무시
-        }
+      if (list.some((item) => cleanPhone(item.phone) === normPhone)) {
+        msg.textContent = "중복된 전화번호입니다.";
+        return;
       }
 
-      function normalizeName(val) {
-        return String(val || '').trim().replace(/\s+/g, '');
+      list.push({ id: idVal, name: nameVal, phone: phoneVal });
+      setList(list);
+      msg.textContent = "등록되었습니다.";
+      form.reset();
+    });
+
+    const reviewForm = document.getElementById("reviewForm");
+    const reviewListEl = document.getElementById("reviewList");
+
+    function getReviews() {
+      try {
+        const data = JSON.parse(localStorage.getItem(REVIEW_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
       }
+    }
 
-      function normalizePhone(val) {
-        return String(val || '').replace(/\D/g, '');
-      }
+    function setReviews(reviews) {
+      localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
+    }
 
-      function normalizeId(val) {
-        return String(val || '').trim().toLowerCase();
-      }
-
-      function formatPhoneDisplay(digits) {
-        const clean = normalizePhone(digits).slice(0, 11);
-        if (clean.length <= 3) return clean;
-        if (clean.length <= 7) return clean.slice(0, 3) + '-' + clean.slice(3);
-        return clean.slice(0, 3) + '-' + clean.slice(3, 7) + '-' + clean.slice(7);
-      }
-
-      function isNameTaken(rawName) {
-        const norm = normalizeName(rawName);
-        if (!norm) return false;
-        return readList(STORAGE_KEY_NAMES).includes(norm);
-      }
-
-      function isPhoneTaken(rawPhone) {
-        const digits = normalizePhone(rawPhone);
-        if (!digits) return false;
-        return readList(STORAGE_KEY_PHONES).includes(digits);
-      }
-
-      function isIdTaken(rawId) {
-        const norm = normalizeId(rawId);
-        if (!norm) return false;
-        return readList(STORAGE_KEY_IDS).includes(norm);
-      }
-
-      function saveRegisteredEntry(rawName, rawPhone, rawId) {
-        const normName = normalizeName(rawName);
-        const digits = normalizePhone(rawPhone);
-        const normId = normalizeId(rawId);
-
-        if (normName) {
-          const names = readList(STORAGE_KEY_NAMES);
-          if (!names.includes(normName)) {
-            names.push(normName);
-            writeList(STORAGE_KEY_NAMES, names);
-          }
-        }
-        if (digits) {
-          const phones = readList(STORAGE_KEY_PHONES);
-          if (!phones.includes(digits)) {
-            phones.push(digits);
-            writeList(STORAGE_KEY_PHONES, phones);
-          }
-        }
-        if (normId) {
-          const ids = readList(STORAGE_KEY_IDS);
-          if (!ids.includes(normId)) {
-            ids.push(normId);
-            writeList(STORAGE_KEY_IDS, ids);
-          }
-        }
-      }
-
-      function setCardError(qKey, hasErr) {
-        const card = document.querySelector('.question-card[data-q="' + qKey + '"]');
-        if (card) card.classList.toggle('has-error', Boolean(hasErr));
-      }
-
-      function setFieldMessage(el, msg, type) {
-        el.textContent = msg || '';
-        el.className = 'field-msg' + (type ? ' ' + type : '');
-      }
-
-      function showNotice(msg) {
-        noticeBanner.textContent = msg;
-        noticeBanner.classList.add('show');
-      }
-
-      function hideNotice() {
-        noticeBanner.textContent = '';
-        noticeBanner.classList.remove('show');
-      }
-
-      function getRadioValue(groupName) {
-        const checked = form.querySelector('input[name="' + groupName + '"]:checked');
-        return checked ? checked.value : '';
-      }
-
-      function syncRadioHighlights() {
-        form.querySelectorAll('.choice-item').forEach((item) => {
-          const radio = item.querySelector('input[type="radio"]');
-          item.classList.toggle('selected', Boolean(radio && radio.checked));
-        });
-      }
-
-      function checkNameLive() {
-        const raw = nameInput.value;
-        const norm = normalizeName(raw);
-        if (!norm) {
-          setFieldMessage(errName, '', '');
-          setCardError('name', false);
-          return { valid: false, reason: 'empty' };
-        }
-        if (norm.length < 2) {
-          setFieldMessage(errName, '이름을 두 글자 이상 입력해 주세요.', 'error');
-          setCardError('name', true);
-          return { valid: false, reason: 'format' };
-        }
-        if (isNameTaken(raw)) {
-          setFieldMessage(errName, '이미 신청 내역에 등록된 이름입니다.', 'error');
-          setCardError('name', true);
-          return { valid: false, reason: 'duplicate' };
-        }
-        setFieldMessage(errName, '사용 가능한 이름입니다.', 'ok');
-        setCardError('name', false);
-        return { valid: true };
-      }
-
-      function checkPhoneLive() {
-        const formatted = formatPhoneDisplay(phoneInput.value);
-        if (phoneInput.value !== formatted) {
-          phoneInput.value = formatted;
-        }
-        const digits = normalizePhone(formatted);
-        if (!digits) {
-          setFieldMessage(errPhone, '', '');
-          setCardError('phone', false);
-          return { valid: false, reason: 'empty' };
-        }
-        if (!/^01\d{8,9}$/.test(digits)) {
-          setFieldMessage(errPhone, '휴대폰 번호 형식을 확인해 주세요. (예: 010-1234-5678)', 'error');
-          setCardError('phone', true);
-          return { valid: false, reason: 'format' };
-        }
-        if (isPhoneTaken(digits)) {
-          setFieldMessage(errPhone, '이미 등록된 휴대폰 번호입니다. 중복 신청할 수 없습니다.', 'error');
-          setCardError('phone', true);
-          return { valid: false, reason: 'duplicate' };
-        }
-        setFieldMessage(errPhone, '사용 가능한 휴대폰 번호입니다.', 'ok');
-        setCardError('phone', false);
-        return { valid: true };
-      }
-
-      function checkIdLive() {
-        const norm = normalizeId(idInput.value);
-        if (idInput.value !== norm) {
-          idInput.value = norm;
-        }
-        if (!norm) {
-          setFieldMessage(errId, '', '');
-          setCardError('activityId', false);
-          return { valid: false, reason: 'empty' };
-        }
-        if (!/^[a-z0-9_]{3,16}$/.test(norm)) {
-          setFieldMessage(errId, '영문 소문자, 숫자, 밑줄(_) 3~16자로 입력해 주세요.', 'error');
-          setCardError('activityId', true);
-          return { valid: false, reason: 'format' };
-        }
-        if (isIdTaken(norm)) {
-          setFieldMessage(errId, '이미 사용 중인 활동 아이디입니다.', 'error');
-          setCardError('activityId', true);
-          return { valid: false, reason: 'duplicate' };
-        }
-        setFieldMessage(errId, '사용 가능한 활동 아이디입니다.', 'ok');
-        setCardError('activityId', false);
-        return { valid: true };
-      }
-
-      function updateProgress() {
-        let doneCount = 0;
-        if (normalizeName(nameInput.value).length >= 2 && !isNameTaken(nameInput.value)) doneCount += 1;
-        if (/^01\d{8,9}$/.test(normalizePhone(phoneInput.value)) && !isPhoneTaken(phoneInput.value)) doneCount += 1;
-        if (/^[a-z0-9_]{3,16}$/.test(normalizeId(idInput.value)) && !isIdTaken(idInput.value)) doneCount += 1;
-        if (bookInput.value.trim().length > 0) doneCount += 1;
-        if (getRadioValue('readingStyle')) doneCount += 1;
-        if (getRadioValue('agree') === '동의합니다') doneCount += 1;
-
-        const total = 6;
-        progressText.textContent = '필수 항목 ' + doneCount + ' / ' + total + ' 입력됨';
-        progressFill.style.width = Math.round((doneCount / total) * 100) + '%';
-      }
-
-      btnStart.addEventListener('click', function () {
-        showScreen(screenForm);
+    function renderReviews() {
+      const reviews = getReviews();
+      reviewListEl.innerHTML = "";
+      reviews.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.textContent = `${item.author}: ${item.text}`;
+        reviewListEl.appendChild(div);
       });
+    }
 
-      btnBack.addEventListener('click', function () {
-        showScreen(screenIntro);
-      });
+    reviewForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const author = document.getElementById("reviewAuthor").value.trim();
+      const text = document.getElementById("reviewText").value.trim();
+      if (!author || !text) return;
 
-      btnHome.addEventListener('click', function () {
-        showScreen(screenIntro);
-      });
+      const reviews = getReviews();
+      reviews.unshift({ author, text });
+      setReviews(reviews);
+      renderReviews();
+      reviewForm.reset();
+    });
 
-      btnAnother.addEventListener('click', function () {
-        form.reset();
-        syncRadioHighlights();
-        [errName, errPhone, errId, errBook, errStyle, errAgree].forEach((el) => setFieldMessage(el, '', ''));
-        ['name', 'phone', 'activityId', 'bookTitle', 'readingStyle', 'agree'].forEach((k) => setCardError(k, false));
-        hideNotice();
-        updateProgress();
-        showScreen(screenForm);
-      });
-
-      nameInput.addEventListener('input', function () {
-        checkNameLive();
-        hideNotice();
-        updateProgress();
-      });
-
-      phoneInput.addEventListener('input', function () {
-        checkPhoneLive();
-        hideNotice();
-        updateProgress();
-      });
-
-      idInput.addEventListener('input', function () {
-        checkIdLive();
-        hideNotice();
-        updateProgress();
-      });
-
-      bookInput.addEventListener('input', function () {
-        if (bookInput.value.trim()) {
-          setFieldMessage(errBook, '', '');
-          setCardError('bookTitle', false);
-        }
-        hideNotice();
-        updateProgress();
-      });
-
-      form.addEventListener('change', function (e) {
-        if (e.target && e.target.type === 'radio') {
-          syncRadioHighlights();
-          if (e.target.name === 'readingStyle') {
-            setFieldMessage(errStyle, '', '');
-            setCardError('readingStyle', false);
-          }
-          if (e.target.name === 'agree') {
-            setFieldMessage(errAgree, '', '');
-            setCardError('agree', false);
-          }
-          hideNotice();
-          updateProgress();
-        }
-      });
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        hideNotice();
-
-        const nameStatus = checkNameLive();
-        const phoneStatus = checkPhoneLive();
-        const idStatus = checkIdLive();
-
-        const bookVal = bookInput.value.trim();
-        const styleVal = getRadioValue('readingStyle');
-        const noteVal = noteInput.value.trim();
-        const agreeVal = getRadioValue('agree');
-
-        let firstInvalidCard = null;
-        const errors = [];
-
-        if (!nameStatus.valid) {
-          if (nameStatus.reason === 'empty') {
-            setFieldMessage(errName, '이름을 입력해 주세요.', 'error');
-            errors.push('이름을 입력해 주세요.');
-          } else if (nameStatus.reason === 'duplicate') {
-            errors.push('이미 신청한 이름입니다.');
-          } else {
-            errors.push('이름을 두 글자 이상 입력해 주세요.');
-          }
-          setCardError('name', true);
-          if (!firstInvalidCard) firstInvalidCard = document.querySelector('.question-card[data-q="name"]');
-        }
-
-        if (!phoneStatus.valid) {
-          if (phoneStatus.reason === 'empty') {
-            setFieldMessage(errPhone, '휴대폰 번호를 입력해 주세요.', 'error');
-            errors.push('휴대폰 번호를 입력해 주세요.');
-          } else if (phoneStatus.reason === 'duplicate') {
-            errors.push('이미 등록된 휴대폰 번호입니다.');
-          } else {
-            errors.push('올바른 휴대폰 번호를 입력해 주세요.');
-          }
-          setCardError('phone', true);
-          if (!firstInvalidCard) firstInvalidCard = document.querySelector('.question-card[data-q="phone"]');
-        }
-
-        if (!idStatus.valid) {
-          if (idStatus.reason === 'empty') {
-            setFieldMessage(errId, '활동 아이디를 입력해 주세요.', 'error');
-            errors.push('활동 아이디를 입력해 주세요.');
-          } else if (idStatus.reason === 'duplicate') {
-            errors.push('이미 사용 중인 활동 아이디입니다.');
-          } else {
-            errors.push('활동 아이디 형식을 확인해 주세요.');
-          }
-          setCardError('activityId', true);
-          if (!firstInvalidCard) firstInvalidCard = document.querySelector('.question-card[data-q="activityId"]');
-        }
-
-        if (!bookVal) {
-          setFieldMessage(errBook, '이번 주말에 함께할 책 또는 후보를 적어 주세요.', 'error');
-          setCardError('bookTitle', true);
-          errors.push('함께할 책을 입력해 주세요.');
-          if (!firstInvalidCard) firstInvalidCard = document.querySelector('.question-card[data-q="bookTitle"]');
-        } else {
-          setFieldMessage(errBook, '', '');
-          setCardError('bookTitle', false);
-        }
-
-        if (!styleVal) {
-          setFieldMessage(errStyle, '선호하는 시간 구성을 선택해 주세요.', 'error');
-          setCardError('readingStyle', true);
-          errors.push('선호하는 시간 구성을 선택해 주세요.');
-          if (!firstInvalidCard) firstInvalidCard = document.querySelector('.question-card[data-q="readingStyle"]');
-        } else {
-          setFieldMessage(errStyle, '', '');
-          setCardError('readingStyle', false);
-        }
-
-        if (agreeVal !== '동의합니다') {
-          setFieldMessage(errAgree, '안내 및 개인정보 수집에 동의해 주셔야 신청이 가능합니다.', 'error');
-          setCardError('agree', true);
-          errors.push('안내 및 개인정보 수집에 동의해 주세요.');
-          if (!firstInvalidCard) firstInvalidCard = document.querySelector('.question-card[data-q="agree"]');
-        } else {
-          setFieldMessage(errAgree, '', '');
-          setCardError('agree', false);
-        }
-
-        if (errors.length > 0) {
-          showNotice(errors[0] + ' 입력 내용을 확인해 주세요.');
-          if (firstInvalidCard) {
-            firstInvalidCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-          updateProgress();
-          return;
-        }
-
-        saveRegisteredEntry(nameInput.value, phoneInput.value, idInput.value);
-
-        const rows = [
-          { k: '이름', v: nameInput.value.trim() },
-          { k: '휴대폰 번호', v: formatPhoneDisplay(phoneInput.value) },
-          { k: '활동 아이디', v: normalizeId(idInput.value) },
-          { k: '함께할 책', v: bookVal },
-          { k: '선호하는 시간 구성', v: styleVal },
-          { k: '남기고 싶은 말', v: noteVal || '없음' }
-        ];
-
-        summaryBox.innerHTML = rows
-          .map(function (r) {
-            return (
-              '<div class="summary-row">' +
-              '<span class="summary-k">' + escapeHtml(r.k) + '</span>' +
-              '<span class="summary-v">' + escapeHtml(r.v) + '</span>' +
-              '</div>'
-            );
-          })
-          .join('');
-
-        updateProgress();
-        showScreen(screenDone);
-      });
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      updateProgress();
-    })();
+    renderReviews();
   </script>
 </body>
 </html>
