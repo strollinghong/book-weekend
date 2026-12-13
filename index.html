@@ -311,11 +311,27 @@
 
   </main>
 
-  <script>
+ <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwAHNguIzUAX00OBrCWGHV3JS7Y1MR2aZGIvn5SnSr_vGKVJfEjUliBBjHd9AEbb8CP/exec';
     const STORAGE_KEY = 'quiet_book_weekend_submissions_v6';
 
     let sheetSubmissions = [];
+    let noticeTimer = null;
+
+    function showNotice(message) {
+      const box = document.getElementById('quietNotice');
+      const text = document.getElementById('quietNoticeText');
+      if (!box || !text) return;
+      text.textContent = message;
+      box.classList.remove('hidden');
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(hideNotice, 4500);
+    }
+
+    function hideNotice() {
+      const box = document.getElementById('quietNotice');
+      if (box) box.classList.add('hidden');
+    }
 
     function getLocalSubmissions() {
       try {
@@ -352,6 +368,10 @@
           if (phoneInput && phoneInput.value) handlePhoneInput(phoneInput);
         }
       } catch (e) {}
+    }
+
+    function onOpenFormView() {
+      fetchSheetSubmissions();
     }
 
     function normalizeText(value) {
@@ -404,4 +424,118 @@
         msgEl.textContent = '이미 사용 중인 활동 아이디입니다. (공백·괄호·기호 제외 기준)';
         msgEl.className = 'mt-1.5 text-[12px] text-warn font-medium leading-snug';
       } else {
-        msgEl.textContent = '사용 가능한 활동 아이디입니다. (
+        msgEl.textContent = '사용 가능한 활동 아이디입니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
+      }
+    }
+
+    function checkNameLive() {
+      const raw = document.getElementById('realName').value;
+      const msgEl = document.getElementById('nameCheckMsg');
+      if (!raw.trim()) {
+        msgEl.textContent = '동일 실명 중복 신청 차단';
+        msgEl.className = 'mt-1.5 text-[12px] text-muted leading-snug';
+        return;
+      }
+      if (isNameTaken(raw)) {
+        msgEl.textContent = '이미 신청된 실명입니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn font-medium leading-snug';
+      } else {
+        msgEl.textContent = '중복 없음';
+        msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
+      }
+    }
+
+    function handlePhoneInput(inputEl) {
+      const digits = normalizePhone(inputEl.value).slice(0, 11);
+      let formatted = digits;
+      if (digits.length > 3 && digits.length <= 7) {
+        formatted = `${digits.slice(0, 3)}-${digits.slice(3)}`;
+      } else if (digits.length > 7) {
+        formatted = `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+      }
+      inputEl.value = formatted;
+
+      const msgEl = document.getElementById('phoneCheckMsg');
+      if (!digits) {
+        msgEl.textContent = '동일 번호 중복 신청 차단';
+        msgEl.className = 'mt-1.5 text-[12px] text-muted leading-snug';
+        return;
+      }
+      if (isPhoneTaken(digits)) {
+        msgEl.textContent = '이미 신청된 휴대폰 번호입니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn font-medium leading-snug';
+      } else {
+        msgEl.textContent = '중복 없음';
+        msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
+      }
+    }
+
+    async function handleApplySubmit(event) {
+      event.preventDefault();
+
+      const idVal = document.getElementById('activityId').value.trim();
+      const nameVal = document.getElementById('realName').value.trim();
+      const phoneVal = document.getElementById('phone').value.trim();
+      const birthYearVal = document.getElementById('birthYear').value.trim();
+      const genderEl = document.querySelector('input[name="gender"]:checked');
+      const genderVal = genderEl ? genderEl.value : '';
+
+      if (isIdTaken(idVal)) {
+        showNotice('이미 사용 중인 활동 아이디입니다.');
+        return;
+      }
+      if (isNameTaken(nameVal)) {
+        showNotice('이미 신청된 실명입니다.');
+        return;
+      }
+      if (isPhoneTaken(phoneVal)) {
+        showNotice('이미 신청된 휴대폰 번호입니다.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '제출 중...';
+      }
+
+      const payload = {
+        id: idVal,
+        name: nameVal,
+        phone: phoneVal,
+        birthYear: birthYearVal,
+        gender: genderVal
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        saveLocalSubmission({ id: idVal, name: nameVal, phone: phoneVal });
+        sheetSubmissions.push({ id: idVal, name: nameVal, phone: phoneVal });
+
+        document.getElementById('applyForm').classList.add('hidden');
+        const confirmDetail = document.getElementById('confirmationDetail');
+        if (confirmDetail) {
+          confirmDetail.textContent = `활동 아이디 "${idVal}" 님의 참여 신청이 등록되었습니다.`;
+        }
+        document.getElementById('confirmationBox').classList.remove('hidden');
+      } catch (err) {
+        showNotice('전송 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '제출하기';
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', fetchSheetSubmissions);
+  </script>
+</body>
+</html>
