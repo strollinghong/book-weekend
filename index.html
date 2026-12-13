@@ -76,7 +76,7 @@
 <body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
 
   <!-- 조용한 알림 배너 -->
-  <div id="quietNotice" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden w-[90%] max-w-[380px] bg-accent text-paper text-[13px] px-4 py-3 rounded-xl shadow-md">
+  <div id="quietNotice" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden w-[90%] max-w-[380px] bg-warn text-paper text-[13px] px-4 py-3 rounded-xl shadow-md">
     <div class="flex items-center justify-between gap-3">
       <span id="quietNoticeText" class="leading-snug"></span>
       <button type="button" onclick="hideNotice()" class="text-[11px] text-paper/75 hover:text-paper shrink-0">닫기</button>
@@ -86,7 +86,7 @@
   <!-- 겨울 엽서 단일 카드 컨테이너 -->
   <main class="w-full max-w-[420px] winter-postcard rounded-2xl px-7 py-10 sm:px-9 sm:py-12 flex flex-col justify-between min-h-[620px]">
 
-    <!-- 화면 전환용 숨김 체크박스 (자바스크립트 없이도 화면 전환 보장) -->
+    <!-- 화면 전환용 숨김 체크박스 -->
     <input type="checkbox" id="viewToggle" class="hidden" />
 
     <!-- =========================================================
@@ -135,7 +135,7 @@
         </ul>
       </div>
 
-      <!-- 하단 단일 버튼 (label 연결로 100% 전환) -->
+      <!-- 하단 단일 버튼 -->
       <div class="pt-12">
         <label for="viewToggle" onclick="resetFormState()"
           class="block text-center cursor-pointer w-full py-3.5 px-5 bg-accent hover:bg-accent/90 active:scale-[0.995] text-paper text-[14.5px] font-medium rounded-xl transition-all select-none">
@@ -210,7 +210,11 @@
               <span class="text-[12px] text-muted">[비공개]</span>
             </div>
             <input type="text" id="realName" required placeholder="실명을 입력해 주세요"
+              oninput="checkNameLive()"
               class="w-full px-3.5 py-2.5 bg-white/85 border border-line rounded-xl text-ink placeholder:text-muted/45 focus:outline-none focus:border-accent text-[14px]" />
+            <p id="nameCheckMsg" class="mt-1.5 text-[12px] text-muted leading-snug">
+              동일 실명 중복 신청 차단 (예시 테스트: 홍길동)
+            </p>
           </div>
 
           <!-- 3. 휴대폰 번호 [비공개] -->
@@ -220,8 +224,11 @@
               <span class="text-[12px] text-muted">[비공개]</span>
             </div>
             <input type="tel" id="phone" required maxlength="13" placeholder="010-0000-0000"
-              oninput="formatPhone(this)"
+              oninput="handlePhoneInput(this)"
               class="w-full px-3.5 py-2.5 bg-white/85 border border-line rounded-xl text-ink placeholder:text-muted/45 focus:outline-none focus:border-accent text-[14px]" />
+            <p id="phoneCheckMsg" class="mt-1.5 text-[12px] text-muted leading-snug">
+              동일 번호 중복 신청 차단 (예시 테스트: 010-1234-5678)
+            </p>
           </div>
 
           <!-- 4. 출생연도 4자리 [비공개] -->
@@ -305,18 +312,24 @@
   </main>
 
   <script>
-    const STORAGE_KEY = 'quiet_book_weekend_submissions_v4';
-    const defaultRegisteredIds = ['어린왕자', '데미안', '헤르만헤세'];
+    const STORAGE_KEY = 'quiet_book_weekend_submissions_v5';
+
+    // 기본 중복 확인용 예시 데이터 (아이디, 실명, 전화번호 모두 포함)
+    const defaultRegisteredEntries = [
+      { id: '어린왕자', name: '홍길동', phone: '010-1234-5678' },
+      { id: '데미안', name: '', phone: '' },
+      { id: '헤르만헤세', name: '', phone: '' }
+    ];
 
     function getSubmissions() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      return defaultRegisteredIds.map(id => ({ id, name: '', phone: '' }));
+      return defaultRegisteredEntries.slice();
     }
 
     function saveSubmission(entry) {
@@ -356,6 +369,7 @@
       return getSubmissions().some(item => normalizePhone(item.phone) === target);
     }
 
+    // 1. 활동 아이디 실시간 중복 확인
     function checkIdLive() {
       const raw = document.getElementById('activityId').value;
       const msgEl = document.getElementById('idCheckMsg');
@@ -375,14 +389,42 @@
 
       if (isIdTaken(raw)) {
         msgEl.textContent = '이미 사용 중인 활동 아이디입니다. (공백·괄호·기호 제외 기준)';
-        msgEl.className = 'mt-1.5 text-[12px] text-warn leading-snug';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn font-medium leading-snug';
       } else {
         msgEl.textContent = '사용 가능한 활동 아이디입니다. (만남 완료 후 수정 가능)';
         msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
       }
     }
 
-    function formatPhone(input) {
+    // 2. 실명 실시간 중복 확인
+    function checkNameLive() {
+      const raw = document.getElementById('realName').value;
+      const msgEl = document.getElementById('nameCheckMsg');
+      const norm = normalizeText(raw);
+
+      if (!raw.trim()) {
+        msgEl.textContent = '동일 실명 중복 신청 차단 (예시 테스트: 홍길동)';
+        msgEl.className = 'mt-1.5 text-[12px] text-muted leading-snug';
+        return;
+      }
+
+      if (!norm) {
+        msgEl.textContent = '실명을 정확히 입력해 주세요.';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn leading-snug';
+        return;
+      }
+
+      if (isNameTaken(raw)) {
+        msgEl.textContent = '이미 신청된 실명입니다. 중복 신청할 수 없습니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn font-medium leading-snug';
+      } else {
+        msgEl.textContent = '신청 가능한 실명입니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
+      }
+    }
+
+    // 3. 전화번호 포맷 + 실시간 중복 확인
+    function handlePhoneInput(input) {
       const digits = input.value.replace(/\D/g, '').slice(0, 11);
       if (digits.length < 4) {
         input.value = digits;
@@ -390,6 +432,24 @@
         input.value = `${digits.slice(0, 3)}-${digits.slice(3)}`;
       } else {
         input.value = `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+      }
+
+      const msgEl = document.getElementById('phoneCheckMsg');
+      if (!digits) {
+        msgEl.textContent = '동일 번호 중복 신청 차단 (예시 테스트: 010-1234-5678)';
+        msgEl.className = 'mt-1.5 text-[12px] text-muted leading-snug';
+        return;
+      }
+
+      if (digits.length >= 10 && isPhoneTaken(input.value)) {
+        msgEl.textContent = '이미 신청된 휴대폰 번호입니다. 중복 신청할 수 없습니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn font-medium leading-snug';
+      } else if (digits.length >= 10) {
+        msgEl.textContent = '신청 가능한 휴대폰 번호입니다.';
+        msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
+      } else {
+        msgEl.textContent = '숫자 10~11자리를 입력해 주세요.';
+        msgEl.className = 'mt-1.5 text-[12px] text-muted leading-snug';
       }
     }
 
@@ -400,7 +460,7 @@
       text.textContent = message;
       box.classList.remove('hidden');
       if (noticeTimer) clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(hideNotice, 3200);
+      noticeTimer = setTimeout(hideNotice, 3500);
     }
 
     function hideNotice() {
@@ -416,9 +476,13 @@
     function handleApplySubmit(event) {
       event.preventDefault();
 
-      const rawId = document.getElementById('activityId').value.trim();
-      const rawName = document.getElementById('realName').value.trim();
-      const rawPhone = document.getElementById('phone').value.trim();
+      const idInput = document.getElementById('activityId');
+      const nameInput = document.getElementById('realName');
+      const phoneInput = document.getElementById('phone');
+
+      const rawId = idInput.value.trim();
+      const rawName = nameInput.value.trim();
+      const rawPhone = phoneInput.value.trim();
 
       const normId = normalizeText(rawId);
       const normName = normalizeText(rawName);
@@ -426,31 +490,37 @@
 
       if (!normId) {
         showNotice('활동 아이디에 한글, 영문 또는 숫자를 포함해 주세요.');
+        idInput.focus();
+        return;
+      }
+
+      if (isIdTaken(rawId)) {
+        showNotice('이미 사용 중인 활동 아이디입니다.');
+        idInput.focus();
         return;
       }
 
       if (!normName) {
         showNotice('실명을 입력해 주세요.');
+        nameInput.focus();
+        return;
+      }
+
+      if (isNameTaken(rawName)) {
+        showNotice('이미 신청된 실명입니다.');
+        nameInput.focus();
         return;
       }
 
       if (normPhone.length < 10) {
         showNotice('휴대폰 번호를 정확히 입력해 주세요.');
-        return;
-      }
-
-      if (isIdTaken(rawId)) {
-        showNotice('중복된 활동 아이디입니다.');
-        return;
-      }
-
-      if (isNameTaken(rawName)) {
-        showNotice('중복된 실명입니다.');
+        phoneInput.focus();
         return;
       }
 
       if (isPhoneTaken(rawPhone)) {
-        showNotice('중복된 전화번호입니다.');
+        showNotice('이미 신청된 휴대폰 번호입니다.');
+        phoneInput.focus();
         return;
       }
 
@@ -462,6 +532,8 @@
       document.getElementById('confirmationBox').classList.remove('hidden');
       document.getElementById('applyForm').reset();
       checkIdLive();
+      checkNameLive();
+      handlePhoneInput(phoneInput);
     }
   </script>
 </body>
