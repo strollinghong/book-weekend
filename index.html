@@ -4,208 +4,187 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>책 한 권의 주말</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif KR & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FBF9F5',
+            paperTint: '#F4F1EC',
+            ink: '#2C3136',
+            muted: '#6D6A64',
+            accent: '#5A6572',
+            line: '#E2DDD5',
+            warn: '#9A4E4B'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif KR"', 'serif'],
+            sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
     body {
-      margin: 0;
-      padding: 40px 20px;
-      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-      background: #ffffff;
-      color: #111111;
-      line-height: 1.6;
+      background-color: #EFECE6;
+      color: #2C3136;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .box {
-      max-width: 440px;
-      margin: 0 auto;
+
+    /* 차분한 겨울 엽서 종이 카드 */
+    .winter-postcard {
+      background-color: #FBF9F5;
+      border: 1px solid #E2DDD5;
+      box-shadow: 0 16px 40px -20px rgba(44, 49, 54, 0.14);
     }
-    .lines p {
-      margin: 0 0 6px 0;
-      font-size: 20px;
-      font-weight: 600;
+
+    /* 화면 전환 효과 */
+    .fade-view {
+      animation: gentleFade 0.28s ease-out;
     }
-    form {
-      margin-top: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    input, textarea {
-      padding: 10px 12px;
-      font-size: 15px;
-      font-family: inherit;
-      border: 1px solid #cccccc;
-      border-radius: 4px;
-    }
-    button {
-      padding: 11px 14px;
-      font-size: 15px;
-      border: none;
-      border-radius: 4px;
-      background: #111111;
-      color: #ffffff;
-      cursor: pointer;
-    }
-    #msg {
-      margin-top: 14px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .reviews {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid #e5e5e5;
-    }
-    .reviews h2 {
-      margin: 0 0 12px 0;
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .review-list {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .review-item {
-      padding: 10px 12px;
-      border: 1px solid #e5e5e5;
-      border-radius: 4px;
-      font-size: 14px;
-      white-space: pre-wrap;
+
+    @keyframes gentleFade {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
-<body>
-  <div class="box">
-    <div class="lines">
-      <p>책 한 권의 주말</p>
-      <p>무료만남 앱</p>
-      <p>제가 좋아하는 책을</p>
-      <p>선물로 드립니다.</p>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-8">
+
+  <!-- 조용한 알림 배너 -->
+  <div id="quietNotice" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden w-[90%] max-w-[380px] bg-accent text-paper text-[13px] px-4 py-3 rounded-xl shadow-md">
+    <div class="flex items-center justify-between gap-3">
+      <span id="quietNoticeText" class="leading-snug"></span>
+      <button type="button" onclick="hideNotice()" class="text-[11px] text-paper/75 hover:text-paper shrink-0">닫기</button>
     </div>
-
-    <form id="checkForm">
-      <input id="userId" type="text" placeholder="아이디" required />
-      <input id="realName" type="text" placeholder="실명" required />
-      <input id="phone" type="tel" placeholder="전화번호" required />
-      <button type="submit">확인</button>
-    </form>
-
-    <div id="msg"></div>
-
-    <section class="reviews">
-      <h2>&lt;책 선물 후기&gt;</h2>
-      <form id="reviewForm">
-        <input id="reviewAuthor" type="text" placeholder="작성자(닉네임 또는 이름)" required />
-        <textarea id="reviewText" rows="3" placeholder="책 선물 후기를 남겨주세요." required></textarea>
-        <button type="submit">후기 남기기</button>
-      </form>
-      <div id="reviewList" class="review-list"></div>
-    </section>
   </div>
 
-  <script>
-    const KEY = "book_weekend_dup_only";
-    const REVIEW_KEY = "book_weekend_reviews_v1";
+  <!-- 겨울 엽서 단일 카드 컨테이너 -->
+  <main class="w-full max-w-[420px] winter-postcard rounded-2xl px-7 py-10 sm:px-9 sm:py-12 flex flex-col justify-between min-h-[620px]">
 
-    function cleanText(v) {
-      return (v || "").trim().toLowerCase();
-    }
+    <!-- =========================================================
+         화면 1: 겨울 엽서 첫 화면
+    ========================================================== -->
+    <section id="postcardView" class="fade-view flex-1 flex flex-col justify-between">
+      <div class="pt-8 sm:pt-10">
+        <!-- 메인 4문구 블록 -->
+        <h1 class="font-serif text-[28px] sm:text-[31px] font-semibold text-ink tracking-tight leading-[1.35]">
+          책 한 권의 주말
+        </h1>
 
-    function cleanPhone(v) {
-      return (v || "").replace(/[^0-9]/g, "");
-    }
+        <div class="mt-3.5 space-y-1">
+          <p class="font-serif text-[18px] text-accent font-medium leading-snug">
+            무료만남 앱
+          </p>
+          <p class="font-serif text-[18px] text-ink/90 leading-snug">
+            제가 좋아하는 책을
+          </p>
+          <p class="font-serif text-[18px] text-ink/90 leading-snug">
+            선물로 드립니다.
+          </p>
+        </div>
 
-    function getList() {
-      try {
-        const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch (e) {
-        return [];
-      }
-    }
+        <!-- 섬세한 가로 구분선 -->
+        <hr class="my-8 border-0 border-t border-line" />
 
-    function setList(list) {
-      localStorage.setItem(KEY, JSON.stringify(list));
-    }
+        <!-- 4가지 핵심 안내 -->
+        <ul class="space-y-4 text-[14.5px] leading-relaxed text-ink">
+          <li class="flex items-start gap-2.5">
+            <span class="text-muted shrink-0">공개:</span>
+            <span>활동 아이디만 공개</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-muted shrink-0">비공개:</span>
+            <span>이름, 나이</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-muted shrink-0">약속 방식:</span>
+            <span>예) 서울역 4번 출구, 1시</span>
+          </li>
+          <li class="flex items-start gap-2.5">
+            <span class="text-muted shrink-0">준비물:</span>
+            <span>선물 책 한 권</span>
+          </li>
+        </ul>
+      </div>
 
-    const form = document.getElementById("checkForm");
-    const msg = document.getElementById("msg");
+      <!-- 하단 단일 버튼 -->
+      <div class="pt-12">
+        <button type="button" onclick="showFormView()"
+          class="w-full py-3.5 px-5 bg-accent hover:bg-accent/90 active:scale-[0.995] text-paper text-[14.5px] font-medium rounded-xl transition-all">
+          참여 신청하기
+        </button>
+      </div>
+    </section>
 
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
+    <!-- =========================================================
+         화면 2: 7개 문항 참여 신청서 및 완료 화면
+    ========================================================== -->
+    <section id="formView" class="hidden fade-view flex-1 flex flex-col justify-between">
+      <div>
+        <!-- 상단 돌아가기 버튼 -->
+        <div class="mb-6">
+          <button type="button" onclick="showPostcardView()"
+            class="text-[13.5px] text-muted hover:text-ink transition-colors inline-flex items-center gap-1.5 py-1">
+            <span>← 돌아가기</span>
+          </button>
+        </div>
 
-      const idVal = document.getElementById("userId").value.trim();
-      const nameVal = document.getElementById("realName").value.trim();
-      const phoneVal = document.getElementById("phone").value.trim();
+        <!-- 신청 완료 후 확인 화면 -->
+        <div id="confirmationBox" class="hidden py-8 space-y-6">
+          <div class="space-y-2.5">
+            <h2 class="font-serif text-[23px] font-semibold text-ink leading-snug">
+              신청이 접수되었습니다.
+            </h2>
+            <p id="confirmationDetail" class="text-[14px] text-muted leading-relaxed"></p>
+          </div>
 
-      const normId = cleanText(idVal);
-      const normName = cleanText(nameVal);
-      const normPhone = cleanPhone(phoneVal);
+          <div class="p-4 rounded-xl bg-paperTint/85 border border-line font-serif text-[13.5px] text-ink/90 leading-relaxed">
+            “설렘이 이어지면 차 한 잔을 나누어요, 설령 인연이 아니더라도 책 한 권의 온기는 남길 수 있어요.”
+          </div>
 
-      const list = getList();
+          <div class="pt-2 border-t border-line text-[13.5px] text-ink/90 space-y-2 leading-relaxed">
+            <p>• 약속 방식: 서울역 4번 출구</p>
+            <p>• 주말 지정 시각(1시~8시)은 운영자가 확인 후 개별 안내해 드립니다.</p>
+          </div>
 
-      if (list.some((item) => cleanText(item.id) === normId)) {
-        msg.textContent = "중복된 아이디입니다.";
-        return;
-      }
+          <div class="pt-4">
+            <button type="button" onclick="showPostcardView()"
+              class="w-full py-3.5 px-4 border border-line hover:bg-paperTint text-ink text-[14px] font-medium rounded-xl transition-colors">
+              ← 돌아가기
+            </button>
+          </div>
+        </div>
 
-      if (list.some((item) => cleanText(item.name) === normName)) {
-        msg.textContent = "중복된 실명입니다.";
-        return;
-      }
+        <!-- 7개 문항 입력 폼 -->
+        <form id="applyForm" onsubmit="handleApplySubmit(event)" class="space-y-5 text-[14px]">
+          <div class="pb-2.5 border-b border-line">
+            <h2 class="font-serif text-[21px] font-semibold text-ink">참여 신청서</h2>
+          </div>
 
-      if (list.some((item) => cleanPhone(item.phone) === normPhone)) {
-        msg.textContent = "중복된 전화번호입니다.";
-        return;
-      }
-
-      list.push({ id: idVal, name: nameVal, phone: phoneVal });
-      setList(list);
-      msg.textContent = "등록되었습니다.";
-      form.reset();
-    });
-
-    const reviewForm = document.getElementById("reviewForm");
-    const reviewListEl = document.getElementById("reviewList");
-
-    function getReviews() {
-      try {
-        const data = JSON.parse(localStorage.getItem(REVIEW_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function setReviews(reviews) {
-      localStorage.setItem(REVIEW_KEY, JSON.stringify(reviews));
-    }
-
-    function renderReviews() {
-      const reviews = getReviews();
-      reviewListEl.innerHTML = "";
-      reviews.forEach((item) => {
-        const div = document.createElement("div");
-        div.className = "review-item";
-        div.textContent = `${item.author}: ${item.text}`;
-        reviewListEl.appendChild(div);
-      });
-    }
-
-    reviewForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const author = document.getElementById("reviewAuthor").value.trim();
-      const text = document.getElementById("reviewText").value.trim();
-      if (!author || !text) return;
-
-      const reviews = getReviews();
-      reviews.unshift({ author, text });
-      setReviews(reviews);
-      renderReviews();
-      reviewForm.reset();
-    });
-
-    renderReviews();
-  </script>
-</body>
-</html>
+          <!-- 1. 활동 아이디 [공개] -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="activityId" class="font-medium text-ink text-[13.5px]">1. 활동 아이디</label>
+              <span class="text-[12px] text-accent font-medium">[공개]</span>
+            </div>
+            <input type="text" id="activityId" required placeholder="예) 무라카미 하루키, 데미안, 어린왕자"
+              oninput="checkIdLive()"
+              class="w-full px-3.5 py-2.5 bg-white/85 border border-line rounded-xl text-ink placeholder:text-muted/45 focus:outline-none focus:border-accent text-[14px]" />
+            <p id
