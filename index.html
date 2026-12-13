@@ -48,6 +48,14 @@
       box-shadow: 0 16px 40px -20px rgba(44, 49, 54, 0.14);
     }
 
+    /* 순수 CSS 화면 전환 (JS 없이도 무조건 작동) */
+    #viewToggle:checked ~ #postcardView {
+      display: none !important;
+    }
+    #viewToggle:checked ~ #formView {
+      display: flex !important;
+    }
+
     /* 화면 전환 효과 */
     .fade-view {
       animation: gentleFade 0.28s ease-out;
@@ -77,6 +85,9 @@
 
   <!-- 겨울 엽서 단일 카드 컨테이너 -->
   <main class="w-full max-w-[420px] winter-postcard rounded-2xl px-7 py-10 sm:px-9 sm:py-12 flex flex-col justify-between min-h-[620px]">
+
+    <!-- 화면 전환용 숨김 체크박스 (자바스크립트 없이도 화면 전환 보장) -->
+    <input type="checkbox" id="viewToggle" class="hidden" />
 
     <!-- =========================================================
          화면 1: 겨울 엽서 첫 화면
@@ -124,12 +135,12 @@
         </ul>
       </div>
 
-      <!-- 하단 단일 버튼 -->
+      <!-- 하단 단일 버튼 (label 연결로 100% 전환) -->
       <div class="pt-12">
-        <button type="button" onclick="showFormView()"
-          class="w-full py-3.5 px-5 bg-accent hover:bg-accent/90 active:scale-[0.995] text-paper text-[14.5px] font-medium rounded-xl transition-all">
+        <label for="viewToggle" onclick="resetFormState()"
+          class="block text-center cursor-pointer w-full py-3.5 px-5 bg-accent hover:bg-accent/90 active:scale-[0.995] text-paper text-[14.5px] font-medium rounded-xl transition-all select-none">
           참여 신청하기
-        </button>
+        </label>
       </div>
     </section>
 
@@ -140,10 +151,10 @@
       <div>
         <!-- 상단 돌아가기 버튼 -->
         <div class="mb-6">
-          <button type="button" onclick="showPostcardView()"
-            class="text-[13.5px] text-muted hover:text-ink transition-colors inline-flex items-center gap-1.5 py-1">
+          <label for="viewToggle"
+            class="cursor-pointer text-[13.5px] text-muted hover:text-ink transition-colors inline-flex items-center gap-1.5 py-1 select-none">
             <span>← 돌아가기</span>
-          </button>
+          </label>
         </div>
 
         <!-- 신청 완료 후 확인 화면 -->
@@ -165,10 +176,10 @@
           </div>
 
           <div class="pt-4">
-            <button type="button" onclick="showPostcardView()"
-              class="w-full py-3.5 px-4 border border-line hover:bg-paperTint text-ink text-[14px] font-medium rounded-xl transition-colors">
+            <label for="viewToggle"
+              class="block text-center cursor-pointer w-full py-3.5 px-4 border border-line hover:bg-paperTint text-ink text-[14px] font-medium rounded-xl transition-colors select-none">
               ← 돌아가기
-            </button>
+            </label>
           </div>
         </div>
 
@@ -295,8 +306,6 @@
 
   <script>
     const STORAGE_KEY = 'quiet_book_weekend_submissions_v4';
-
-    // 중복 차단 확인용 기본 예시 아이디
     const defaultRegisteredIds = ['어린왕자', '데미안', '헤르만헤세'];
 
     function getSubmissions() {
@@ -318,7 +327,6 @@
       } catch (e) {}
     }
 
-    // 공백, 괄호, 기호 제외 기준 정규화
     function normalizeText(value) {
       if (!value) return '';
       return value
@@ -350,3 +358,111 @@
 
     function checkIdLive() {
       const raw = document.getElementById('activityId').value;
+      const msgEl = document.getElementById('idCheckMsg');
+      const norm = normalizeText(raw);
+
+      if (!raw.trim()) {
+        msgEl.textContent = '작가 혹은 책 이름 (예: 무라카미 하루키, 데미안, 어린왕자) · 중복 아이디 차단 / 만남 완료 후 수정 가능';
+        msgEl.className = 'mt-1.5 text-[12px] text-muted leading-snug';
+        return;
+      }
+
+      if (!norm) {
+        msgEl.textContent = '한글, 영문 또는 숫자를 포함해 주세요.';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn leading-snug';
+        return;
+      }
+
+      if (isIdTaken(raw)) {
+        msgEl.textContent = '이미 사용 중인 활동 아이디입니다. (공백·괄호·기호 제외 기준)';
+        msgEl.className = 'mt-1.5 text-[12px] text-warn leading-snug';
+      } else {
+        msgEl.textContent = '사용 가능한 활동 아이디입니다. (만남 완료 후 수정 가능)';
+        msgEl.className = 'mt-1.5 text-[12px] text-accent leading-snug';
+      }
+    }
+
+    function formatPhone(input) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 11);
+      if (digits.length < 4) {
+        input.value = digits;
+      } else if (digits.length < 8) {
+        input.value = `${digits.slice(0, 3)}-${digits.slice(3)}`;
+      } else {
+        input.value = `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+      }
+    }
+
+    let noticeTimer = null;
+    function showNotice(message) {
+      const box = document.getElementById('quietNotice');
+      const text = document.getElementById('quietNoticeText');
+      text.textContent = message;
+      box.classList.remove('hidden');
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(hideNotice, 3200);
+    }
+
+    function hideNotice() {
+      document.getElementById('quietNotice').classList.add('hidden');
+    }
+
+    function resetFormState() {
+      document.getElementById('confirmationBox').classList.add('hidden');
+      document.getElementById('applyForm').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function handleApplySubmit(event) {
+      event.preventDefault();
+
+      const rawId = document.getElementById('activityId').value.trim();
+      const rawName = document.getElementById('realName').value.trim();
+      const rawPhone = document.getElementById('phone').value.trim();
+
+      const normId = normalizeText(rawId);
+      const normName = normalizeText(rawName);
+      const normPhone = normalizePhone(rawPhone);
+
+      if (!normId) {
+        showNotice('활동 아이디에 한글, 영문 또는 숫자를 포함해 주세요.');
+        return;
+      }
+
+      if (!normName) {
+        showNotice('실명을 입력해 주세요.');
+        return;
+      }
+
+      if (normPhone.length < 10) {
+        showNotice('휴대폰 번호를 정확히 입력해 주세요.');
+        return;
+      }
+
+      if (isIdTaken(rawId)) {
+        showNotice('중복된 활동 아이디입니다.');
+        return;
+      }
+
+      if (isNameTaken(rawName)) {
+        showNotice('중복된 실명입니다.');
+        return;
+      }
+
+      if (isPhoneTaken(rawPhone)) {
+        showNotice('중복된 전화번호입니다.');
+        return;
+      }
+
+      saveSubmission({ id: rawId, name: rawName, phone: rawPhone });
+
+      document.getElementById('applyForm').classList.add('hidden');
+      document.getElementById('confirmationDetail').textContent =
+        `‘${rawId}’ 님의 참여 신청이 조용히 접수되었습니다. 활동 아이디만 공개되며 나머지 정보는 비공개로 보호됩니다.`;
+      document.getElementById('confirmationBox').classList.remove('hidden');
+      document.getElementById('applyForm').reset();
+      checkIdLive();
+    }
+  </script>
+</body>
+</html>
